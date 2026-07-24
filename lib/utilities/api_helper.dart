@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:newboiler_plate/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Sends an HTTP request using Dio and optionally saves an auth token.
@@ -15,10 +14,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<Response> allAPI(
   String endPoint, {
   HttpMethod method = HttpMethod.get,
-  String baseURL = "https://jsonplaceholder.typicode.com",
+  String baseURL = "https://pauroti.com",
   Map<String, dynamic> additionalHeaders = const {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    'Accept': '*/*',
     'Authorization': 'BEARER_TOKEN',
   },
   void Function(Response response)? onSuccess,
@@ -31,16 +30,23 @@ Future<Response> allAPI(
   final headers = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Origin': 'https://yatriz.com',
     if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
     ...additionalHeaders,
   };
-
+  if (token != null && token.isNotEmpty) {
+    headers['Authorization'] = 'Bearer $token';
+  }
   final dio = Dio(
     BaseOptions(
       baseUrl: baseURL, // Your base URL
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       headers: headers,
+      validateStatus: (status) {
+        // Allow all status codes to be handled (don't throw on 401, 405, etc.)
+        return status != null && status < 500;
+      },
     ),
   );
 
@@ -80,3 +86,5 @@ Future<Response> allAPI(
     rethrow;
   }
 }
+
+enum HttpMethod { get, post, put, delete, patch }
